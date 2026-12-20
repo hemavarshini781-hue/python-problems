@@ -1,0 +1,65 @@
+from datetime import datetime
+class flight:
+    def __init__(self,flight_id,source,destination,travel_date,departure_time,flight_type,total_seat_capacity):
+        self.flight_id=flight_id
+        self.source=source
+        self.destination=destination
+        self.travel_date=travel_date
+        self.departure_time=departure_time
+        self.flight_type=flight_type
+        self.total_seat_capacity=total_seat_capacity
+        self.booked=0
+
+        self.number_of_seats=[]
+    def number(self,numbered_seat):
+        if numbered_seat<1 or numbered_seat>self.total_seat_capacity or numbered_seat in self.number_of_seats:
+            print(f"{self.flight_id} is not avaliable")
+            return False
+        self.number_of_seats.append(numbered_seat)
+        self.booked+=1
+        return True
+class bill(flight):
+    def __init__(self,flight_id,source,destination,travel_date,departure_time,flight_type,total_seat_capacity,cost_per_seat):
+        super().__init__(flight_id,source,destination,travel_date,departure_time,flight_type,total_seat_capacity)
+        self.revenue=0
+        self.cost_per_seat=cost_per_seat
+    def billing(self):
+        self.cost=self.cost_per_seat
+        self.revenue+=self.cost
+    def self_cancelled(self,numbered_seat):
+        if self.flight_type=="Domestic":
+            refund=20,000
+        else:
+            refund=70,000
+        refund=min(refund,self.cost)
+        print("Refund:",refund)
+        self.revenue-=refund
+        self.booked-=1
+        self.number_of_seats.remove(numbered_seat)
+class total_details(bill):
+        def details(self):
+            print("Number of seats:",self.number_of_seats)
+            print("Booking:",self.booked)
+            print(f"Revenue:",self.revenue)
+flight_id=int(input("Enter the flight_id:"))
+source=input("Enter the source:")
+destination=input("Enter the destination:")
+travel_date=datetime.strptime(input("Enter the date:"),"%Y-%m-%d").date()
+depature=datetime.strptime(input("Enter the time:"),"%H:%M").time()
+total_seat_capacity=int(input("Enter the total_seats:"))
+cost_per_seat=int(input("Enter the cost_per_seat:"))
+flight_type=input("Enter the flight_type:").capitalize()
+t=total_details(flight_id,source,destination,travel_date,depature,flight_type,total_seat_capacity,cost_per_seat)
+n=10
+for i in range(n):
+    passenger_name=input("Enter the name:")
+    passenger_age=int(input("Enter the age:"))
+    passenger_id=int(input("Enter the id:"))
+    passenger_mobile_number=int(input("Enter the mobile number:"))
+    numbered_seat=int(input("Enter the seat:"))
+    if t.number(numbered_seat):
+        t.billing()
+        cancel=input("do you want to cancel the ticket?")
+        if(cancel=="True"):
+            t.self_cancelled(numbered_seat)
+t.details()
